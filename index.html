@@ -7728,6 +7728,8 @@ helperStatus().then(() => { renderDrawings(); applyDesktopUI(); });
      build.py inserts this file after the Job tab. -->
 <style>
   header.app .mode-switch { display: none !important; }
+  header.app .site-back { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-ctl); background: var(--panel-hi); color: var(--muted); font-size: 12px; font-weight: 500; text-decoration: none; vertical-align: middle; line-height: 1.3; letter-spacing: 0; }
+  header.app .site-back:hover { color: var(--ink); border-color: var(--accent); background: #1b2e4d; }
   body { padding-bottom: 46px; }
   .ref { color: var(--faint); font: 11px Consolas, monospace; margin-left: 4px; white-space: nowrap; font-weight: 400; }
   th .ref { display: block; margin: 0; }
@@ -7824,10 +7826,32 @@ helperStatus().then(() => { renderDrawings(); applyDesktopUI(); });
   }
   bar.onclick = e => { const b = e.target.closest('button[data-sheet]'); if (b) open(b.dataset.sheet); };
   window.BIDBOOK = { open, get sheet() { return cur; } };
-  let start = 'Info';
+  let isWeb = false;
+  try { isWeb = Boolean((typeof STARTER !== 'undefined' && STARTER.web) || JSON.parse(document.getElementById('starter')?.textContent || '{}').web); } catch (e) {}
+  if (isWeb && h1) {
+    const back = document.createElement('a');
+    back.id = 'siteBackLink';
+    back.className = 'site-back';
+    back.href = /\/app(\/|$)/.test(location.pathname) ? '../' : 'https://91coupelx-alt.github.io/bidbook-site/';
+    back.textContent = '\u2190 Website';
+    back.title = 'Back to the BidBook website';
+    h1.append(back);
+  }
+  const ALIAS = { supports: 'Steel Support Calculator', piping: 'Piping (Unit Rate Calc)', drawings: 'Steel Support Calculator', master: 'Summary', summary: 'Summary', info: 'Info' };
+  let start = 'Info', startTab = null;
   // opens like the master (Info) the first time; after that, on the sheet you were last on
   try { start = localStorage.getItem('bidbookSheet') || 'Info'; } catch (e) {}
-  open(start);
+  try {
+    const q = new URLSearchParams(location.search);
+    const qs = q.get('sheet');
+    if (qs) {
+      const key = qs.trim().toLowerCase();
+      start = ALIAS[key] || qs.trim();
+      startTab = q.get('tab') || (key === 'drawings' ? 'dwg' : null);
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+    }
+  } catch (e) {}
+  open(start, startTab);
 })();
 </script>
 
